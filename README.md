@@ -7,6 +7,8 @@ Course search and filtering for an EdTech platform, built as a WordPress plugin 
 - REST endpoint and a filtering front end
 - PHPStan level 8, with unit, integration and end-to-end tests
 
+![Course listing with search and filter controls above a grid of course cards](docs/screenshot.png)
+
 ## Quick start
 
 1. Clone this repository.
