@@ -2,13 +2,6 @@
 
 **A domain-modelled course search & filtering system, built as a WordPress plugin.**
 
-![CI](https://github.com/emaag/course-discovery/actions/workflows/ci.yml/badge.svg)
-![WordPress](https://img.shields.io/badge/WordPress-7.0.2-21759B?logo=wordpress&logoColor=white)
-![PHP](https://img.shields.io/badge/PHP-8.2%2B-777BB4?logo=php&logoColor=white)
-![MySQL](https://img.shields.io/badge/MySQL-8.0-4479A1?logo=mysql&logoColor=white)
-![Docker Compose](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
-![Status](https://img.shields.io/badge/status-completed-brightgreen)
-
 This is my submission for Oxford International's pre-interview technical
 exercise: a WordPress plugin (plus a small companion theme) for course
 search, filtering, and discovery on an EdTech platform. I built it around
@@ -16,165 +9,6 @@ a typed domain model, a composable filter pipeline, and a hook-based
 extension surface, rather than the usual mesh of raw `WP_Post`/ACF arrays
 and inline `WP_Query` calls. The reasoning behind each choice is in
 [Architectural Decisions](#architectural-decisions).
-
-The verbatim brief is below for reference, followed by the actual
-documentation and a build log.
-
-**Live deployment:** [courses.statichex.dev](https://courses.statichex.dev)
-
-### Status at a glance
-
-| Layer | State |
-|-------|-------|
-| Domain model (value objects + `Course`/`Instructor`/`Provider`) | ✅ Implemented |
-| Post types, taxonomy, ACF field groups | ✅ Implemented, verified live |
-| Dummy data seeder (`bin/seed.php`) | ✅ Implemented |
-| Query builder + filter pipeline | ✅ Implemented, verified against live seeded data |
-| REST endpoint (`course-discovery/v1/courses`, `/filters`) | ✅ Implemented, verified live |
-| Frontend filter UI | ✅ Implemented, verified live |
-| Migrations / custom DB tables | ✅ Implemented, verified live |
-| Admin dashboard (Course list table columns) | ✅ Implemented, verified via integration tests |
-| Static analysis (PHPStan, level 8) | ✅ Implemented, clean (`composer stan`) |
-| Unit tests | ✅ 83 passing |
-| Integration / feature tests (`WP_UnitTestCase`) | ✅ 41 passing |
-| End-to-end (browser) tests | ✅ 19 passing |
-| CI (`.github/workflows/ci.yml`) | ✅ quality/integration/e2e jobs on every push/PR |
-
-Full detail is in [Architectural Decisions](#architectural-decisions) and
-the [Development Log](#development-log) at the bottom of this file.
-
-<details>
-<summary><strong>Task Brief</strong> (reproduced verbatim from the exercise instructions — click to expand)</summary>
-
-### Overview
-
-This assessment evaluates the ability to design and implement a scalable,
-maintainable, and extensible Course Discovery system using WordPress, PHP,
-SQL, JavaScript, HTML, and CSS.
-
-The primary focus is software architecture, domain modelling, extensibility,
-and filter composition, rather than delivering a feature-complete or highly
-polished user interface.
-
-Candidates are expected to demonstrate sound engineering practices,
-including separation of concerns, strong typing, modularity, testability,
-and consideration for future scalability.
-
-### Submission Requirements
-
-Submit:
-
-- A publicly accessible deployment of the application.
-- A public Git repository.
-- A README containing: setup instructions, environment requirements,
-  database setup, development commands, testing instructions, architectural
-  decisions, and assumptions made during implementation.
-
-Docker Compose may be used to configure the environment with well-defined
-services.
-
-### Context
-
-The team is building an EdTech platform where students can discover and
-enroll in courses. The task is to implement a Course Discovery system in
-WordPress, without using external plugins except Advanced Custom Fields
-(ACF).
-
-The system must be designed with extensibility and future-proofing in mind,
-so the platform can be easily extended as requirements evolve. The
-architecture should include appropriate levels of abstraction and apply
-relevant design patterns so that filters can be reused and manipulated
-consistently across different parts of the system.
-
-### Technical Expectations
-
-**Architecture** — Define interfaces and abstractions to allow third-party
-code to integrate via hooks and filters to modify behaviour, with
-composition favoured over inheritance wherever applicable.
-
-**Domain model** — Capture the business logic; avoid passing primitives
-where richer domain concepts apply. Value objects and abstractions over
-`WP_Query` are highly encouraged to model domain-specific problems.
-
-**Type safety** — Prioritise strong typing; all public APIs must be typed.
-Collections and generics should be documented wherever necessary.
-
-**Extensibility** — New filters must be introducible without modifying
-existing filter implementations, with behaviour extensible through a
-hook/event pipeline. Examples: registering additional filters, altering
-available filter options, modifying filter queries, transforming search
-criteria, customising result ordering.
-
-### Deliverables
-
-- A frontend interface that allows users to search for and discover
-  relevant courses.
-- A WordPress admin dashboard for managing and administering courses.
-
-### Functional Requirements
-
-**Data requirements** — A Course can have:
-
-- Name, Short description, Long description
-- Price: a singular numeric value (note: can be extended to support a range
-  or multiple price points)
-- Instructors: link to one or more posts in the Instructor post type
-- Providers: link to one or more posts in the Provider post type
-- Locations: derived field from Provider
-- Start dates: list of dates entered in `{month}-{year}` format
-- Categories: list of one or more hierarchical category terms
-
-**Frontend** — A responsive UI where users can filter courses by:
-
-- Plain text search: matched against name, short description and long
-  description
-- Providers: multi-select
-- Locations: multi-select, must be a dropdown combobox
-- Start dates: multi-select, must be a dropdown combobox, options listed in
-  chronological `{month}-{year}` order
-- Categories: multi-select
-
-**Accessibility** — Fully keyboard-operable (no pointing device required);
-semantic markup and `aria-label`s wherever necessary.
-
-**Backend** — Must support Instructor and Provider post types, plus a WP
-admin dashboard for managing courses.
-
-**Filter grouping** — Top-level filters combine using AND; multiple values
-within the same filter combine using OR. Example:
-
-```
-(provider = uosd OR provider = dmu)
-AND
-(location = india OR location = china)
-AND
-(category = graphic design)
-```
-
-**Database** — Write necessary migrations and add additional database
-tables where requirements can't be met within the regular WordPress
-database structure.
-
-### Testing
-
-The project should be configured to support automated WordPress testing.
-Document unit tests, integration tests, feature tests, and end-to-end tests
-(where appropriate), with particular attention to filter behaviour.
-Documentation should describe what should be tested, high-risk areas,
-regression prevention strategy, and how new filters can be tested
-consistently.
-
-### Performance & Scalability
-
-Large-scale optimisation is not required to be implemented. Instead,
-document: expected performance bottlenecks, limitations of WordPress meta
-queries, indexing considerations, query performance, caching opportunities,
-pagination strategy, search optimisation, and how the system would evolve
-to support hundreds of thousands (or millions) of courses — including when
-to introduce dedicated lookup tables, denormalised data, or external search
-technologies.
-
-</details>
 
 ## Table of Contents
 
@@ -230,7 +64,7 @@ technologies.
 
 ## Production Deployment
 
-Live at **[courses.statichex.dev](https://courses.statichex.dev)**, on
+The plugin has also been deployed on
 shared cPanel hosting rather than Docker — that environment has no
 Docker/root access, so WordPress, the plugin, and ACF run directly under
 PHP-FPM, against their own isolated MySQL database. Same codebase, same
@@ -540,21 +374,21 @@ I built for this exercise.
 The plugin follows a namespaced, PSR-4 structure under
 `OxfordInternational\CourseDiscovery`:
 
-| Namespace           | Responsibility | Status |
-|---------------------|----------------|--------|
-| `Plugin.php`         | Bootstraps the plugin and wires up WordPress hooks. | ✅ Implemented |
-| `Domain/Model`       | Domain entities (`Course`, `Instructor`, `Provider`) hydrated from `WP_Post` + ACF field data, not raw arrays. | ✅ Implemented |
-| `Domain/ValueObject` | Immutable value objects (`Price`, `StartDate`, `PostId`, `Location`, `CategoryTerm`) so primitives never leak into the domain layer. | ✅ Implemented |
-| `PostType`           | Custom post type registrations (`course`, `instructor`, `provider`), each behind a `PostTypeRegistrar` interface and filterable via `course_discovery_post_types`. | ✅ Implemented |
-| `Taxonomy`           | Custom taxonomy registrations (hierarchical `course_category`), behind a `TaxonomyRegistrar` interface and filterable via `course_discovery_taxonomies`. | ✅ Implemented |
-| `Field`              | ACF field groups registered in code (`acf_add_local_field_group`) for Course and Provider, behind a `FieldGroupRegistrar` interface and filterable via `course_discovery_field_groups`. `CourseFieldGroup` also validates the start date sub-field at admin data-entry time (`acf/validate_value`), reusing `StartDate`'s own parser. | ✅ Implemented |
-| `Query`              | `CourseQueryBuilder` (a typed, fluent `WP_Query` abstraction), `CourseResultAssembler` (pure filter/pagination logic), `CourseSearchClause` (widens search to the `short_description` ACF field) and `FilterOptionsProvider` (available filter option lists). | ✅ Implemented |
-| `Filter`             | `FilterCriteria` plus one class per filter (search, provider, location, start date, category), each implementing a shared `Filter` interface, composed by `FilterPipeline`. | ✅ Implemented |
-| `Migration`          | `MigrationRunner` (tracks applied migrations via an option) running `CreateFilterIndexTables` (two lookup tables — see Design Decisions), kept in sync by `FilterIndexSync` on save/delete. | ✅ Implemented |
-| `REST`               | `CourseSearchController` (`GET /courses` — filtered, paginated search) and `FilterOptionsController` (`GET /filters` — available option lists), plus `CourseTransformer` for Course→JSON serialisation, behind a `RestController` interface filterable via `course_discovery_rest_controllers`. | ✅ Implemented |
-| `Frontend`           | `CourseArchiveTemplate` (serves the plugin's own course-listing template at the site's front page `/`, 301-redirecting the Course post type's own `/courses/` archive URL there) and `FilterFieldRenderer` (the multi-select filter disclosures — see `assets/js/combobox.js` for the Locations/Start Dates ARIA combobox enhancement layered on top). | ✅ Implemented |
-| `Admin`              | `CourseListTable` — adds Price/Providers/Locations/Start Dates columns (with a numeric price sort) to the wp-admin Courses screen, reusing `Course::fromPost()` so it can't drift from the REST API/frontend. | ✅ Implemented |
-| `Security`           | `CoreHardening` — restricts core's `GET /wp/v2/users` REST route to authenticated requests and suppresses the `generator` version-disclosure meta tag; found via a manual security audit, not part of the brief. | ✅ Implemented |
+| Namespace           | Responsibility |
+|---------------------|----------------|
+| `Plugin.php`         | Bootstraps the plugin and wires up WordPress hooks. |
+| `Domain/Model`       | Domain entities (`Course`, `Instructor`, `Provider`) hydrated from `WP_Post` + ACF field data, not raw arrays. |
+| `Domain/ValueObject` | Immutable value objects (`Price`, `StartDate`, `PostId`, `Location`, `CategoryTerm`) so primitives never leak into the domain layer. |
+| `PostType`           | Custom post type registrations (`course`, `instructor`, `provider`), each behind a `PostTypeRegistrar` interface and filterable via `course_discovery_post_types`. |
+| `Taxonomy`           | Custom taxonomy registrations (hierarchical `course_category`), behind a `TaxonomyRegistrar` interface and filterable via `course_discovery_taxonomies`. |
+| `Field`              | ACF field groups registered in code (`acf_add_local_field_group`) for Course and Provider, behind a `FieldGroupRegistrar` interface and filterable via `course_discovery_field_groups`. `CourseFieldGroup` also validates the start date sub-field at admin data-entry time (`acf/validate_value`), reusing `StartDate`'s own parser. |
+| `Query`              | `CourseQueryBuilder` (a typed, fluent `WP_Query` abstraction), `CourseResultAssembler` (pure filter/pagination logic), `CourseSearchClause` (widens search to the `short_description` ACF field) and `FilterOptionsProvider` (available filter option lists). |
+| `Filter`             | `FilterCriteria` plus one class per filter (search, provider, location, start date, category), each implementing a shared `Filter` interface, composed by `FilterPipeline`. |
+| `Migration`          | `MigrationRunner` (tracks applied migrations via an option) running `CreateFilterIndexTables` (two lookup tables — see Design Decisions), kept in sync by `FilterIndexSync` on save/delete. |
+| `REST`               | `CourseSearchController` (`GET /courses` — filtered, paginated search) and `FilterOptionsController` (`GET /filters` — available option lists), plus `CourseTransformer` for Course→JSON serialisation, behind a `RestController` interface filterable via `course_discovery_rest_controllers`. |
+| `Frontend`           | `CourseArchiveTemplate` (serves the plugin's own course-listing template at the site's front page `/`, 301-redirecting the Course post type's own `/courses/` archive URL there) and `FilterFieldRenderer` (the multi-select filter disclosures — see `assets/js/combobox.js` for the Locations/Start Dates ARIA combobox enhancement layered on top). |
+| `Admin`              | `CourseListTable` — adds Price/Providers/Locations/Start Dates columns (with a numeric price sort) to the wp-admin Courses screen, reusing `Course::fromPost()` so it can't drift from the REST API/frontend. |
+| `Security`           | `CoreHardening` — restricts core's `GET /wp/v2/users` REST route to authenticated requests and suppresses the `generator` version-disclosure meta tag; found via a manual security audit, not part of the brief. |
 
 ACF (Advanced Custom Fields, free edition) is installed and active as the
 one external plugin the brief allows. Its field groups are defined in
@@ -942,7 +776,7 @@ there's one source of truth for "what matches." Native
 `<details>`/checkbox disclosures for all four multi-selects, keyboard-
 operable and JS-optional by construction.
 
-Deployed to production at `courses.statichex.dev` (shared cPanel
+Deployed to production (shared cPanel
 hosting, no Docker) — same codebase, plugin/theme, and seeder.
 
 ### Testing infrastructure
